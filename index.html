@@ -2,211 +2,108 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-  <title>OTP Hub Dashboard | Direct Access</title>
-  <!-- Bootstrap 5 CSS (no gradients, no shadows forced via overrides) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OTP Dashboard | Direct Panel</title>
+  <!-- Bootstrap 5 CSS only - no custom CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Geist Font via Google Fonts -->
+  <!-- Geist Font -->
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Font Awesome 6 (free icons + emoji fallback) -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
+    /* Only Geist font application - no custom CSS rules for design, just font */
+    body, button, input, select, table, .card, .badge, .alert {
       font-family: 'Geist', sans-serif;
-      background: #f4f6fc;  /* solid flat background */
-      padding: 1.5rem;
-      color: #1a2634;
-    }
-
-    /* Global reset: no gradient, no box-shadow anywhere */
-    .card, .btn, .list-group-item, .form-select, .alert, .badge, input, select, .modal-content, .container, .row {
-      box-shadow: none !important;
-      background-image: none !important;
-      text-shadow: none !important;
-      border: 1px solid #dee2e6;
-    }
-
-    .card {
-      border-radius: 20px;
-      background: #ffffff;
-      border: 1px solid #e9ecef;
-    }
-
-    .card-header {
-      background: #ffffff;
-      border-bottom: 1px solid #eef2f6;
-      font-weight: 600;
-      padding: 1rem 1.25rem;
-    }
-
-    .btn {
-      border-radius: 40px;
-      font-weight: 500;
-      transition: 0.2s ease;
-      border: 1px solid transparent;
-    }
-
-    .btn-primary {
-      background-color: #0d6efd;
-      border-color: #0d6efd;
-    }
-
-    .btn-primary:hover {
-      background-color: #0b5ed7;
-    }
-
-    .btn-outline-secondary {
-      background: #f8f9fa;
-      border-color: #ced4da;
-    }
-
-    .table th, .table td {
-      vertical-align: middle;
-      font-family: 'Geist', monospace;
-    }
-
-    .badge {
-      font-weight: 500;
-      padding: 0.35em 0.75em;
-      border-radius: 30px;
-      background: #e9ecef;
-      color: #1e2a3a;
-    }
-
-    .badge-success {
-      background: #d1e7dd;
-      color: #0f5132;
-    }
-
-    .badge-pending {
-      background: #fff3cd;
-      color: #997404;
-    }
-
-    .badge-failed {
-      background: #f8d7da;
-      color: #842029;
-    }
-
-    .fs-emoji {
-      font-size: 1.3rem;
-      margin-right: 6px;
-    }
-
-    .display-number {
-      font-family: 'Geist', monospace;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-    }
-
-    .refresh-icon {
-      cursor: pointer;
-    }
-
-    footer {
-      font-size: 0.8rem;
-      text-align: center;
-      margin-top: 2rem;
-      color: #6c757d;
-    }
-
-    .otp-message-text {
-      max-width: 280px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-size: 0.85rem;
-    }
-
-    /* remove any glow or shadow on focus */
-    .form-select:focus, .btn:focus {
-      box-shadow: none !important;
-      border-color: #86b7fe;
     }
   </style>
 </head>
-<body>
+<body class="bg-light">
 
-<div class="container py-2">
-  <!-- header with emoji -->
-  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-1 border-0">
+<div class="container py-4">
+  <!-- Header with Emojis -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom border-2">
     <div>
-      <h1 class="display-6 fw-semibold" style="font-family: 'Geist'">
-        <span class="fs-emoji">📱</span> OTP Dashboard 
-        <span class="fs-5 text-muted ms-2">⚡ Direct panel</span>
+      <h1 class="display-5 fw-semibold mb-0">
+        <span>📱</span> OTP Hub Dashboard
       </h1>
-      <p class="text-muted mt-1">Get virtual numbers & SMS · Real‑time OTP extraction</p>
+      <p class="text-secondary mt-2 mb-0">⚡ Direct access • No login • Real-time SMS</p>
     </div>
     <div>
-      <span class="badge bg-light border px-3 py-2"><i class="fas fa-globe me-1"></i> Live API · Auto‑fetch</span>
+      <span class="badge bg-secondary fs-6 p-2"><span>🔄</span> Live API</span>
     </div>
   </div>
 
-  <!-- Service Selection + Controls Row -->
+  <!-- Error Alert Container (Dynamic for CORS/Auth Issues) -->
+  <div id="errorAlertContainer" class="mb-3" style="display: none;">
+    <div class="alert alert-danger border-0 d-flex align-items-center" role="alert">
+      <span class="fs-4 me-2">⚠️</span>
+      <div id="errorMessageText">Error details will appear here</div>
+      <button type="button" class="btn-close ms-auto" onclick="document.getElementById('errorAlertContainer').style.display='none'"></button>
+    </div>
+  </div>
+
+  <!-- Main Row: Service + Active Number -->
   <div class="row g-4 mb-4">
+    <!-- Service Selection Card -->
     <div class="col-md-5 col-lg-4">
-      <div class="card h-100">
-        <div class="card-header bg-white">
-          <span><i class="fas fa-cogs me-2"></i> 🛠️ Select Service</span>
+      <div class="card border">
+        <div class="card-header bg-white border-bottom">
+          <span class="fw-semibold"><span>🛠️</span> Select Service</span>
         </div>
         <div class="card-body">
-          <label class="fw-semibold mb-2">📌 Target platform</label>
-          <div class="d-flex gap-3 flex-wrap">
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="serviceRadio" id="facebookService" value="Facebook (Reset Password)" checked>
-              <label class="form-check-label" for="facebookService">
-                <i class="fab fa-facebook me-1"></i> Facebook (Reset Password)
+          <div class="mb-3">
+            <label class="fw-semibold mb-2"><span>📌</span> Platform</label>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="radio" name="serviceRadio" id="facebookService" value="Facebook" checked>
+              <label class="form-check-label fw-medium" for="facebookService">
+                <span>🔵</span> Facebook (Reset Password)
               </label>
             </div>
-            <!-- you can extend more services here, but API currently supports generic but we keep flag -->
             <div class="form-check">
-              <input class="form-check-input" type="radio" name="serviceRadio" id="genericService" value="Other Service" disabled>
-              <label class="form-check-label text-muted" for="genericService">🔮 Coming soon</label>
+              <input class="form-check-input" type="radio" name="serviceRadio" id="otherService" value="Other" disabled>
+              <label class="form-check-label text-secondary" for="otherService">
+                <span>🔮</span> Coming soon
+              </label>
             </div>
           </div>
           <hr class="my-3">
-          <button id="requestNewNumberBtn" class="btn btn-primary w-100 py-2">
-            <i class="fas fa-plus-circle me-2"></i> 📲 Get New Number
+          <button id="requestNewNumberBtn" class="btn btn-primary w-100 py-2 fw-semibold">
+            <span>📲</span> Get New Number
           </button>
           <div class="mt-3 small text-secondary">
-            <i class="fas fa-sync-alt fa-fw"></i> Each request allocates fresh number.
+            <span>💡</span> Each request allocates fresh number • Auto-poll every 2s
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Current Active Number Panel -->
+    <!-- Active Number & OTP Monitor -->
     <div class="col-md-7 col-lg-8">
-      <div class="card h-100">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-          <span><i class="fas fa-phone-alt me-2"></i> 📞 Active Number & OTP Stream</span>
-          <span class="badge bg-light border" id="autoRefreshBadge"><i class="fas fa-hourglass-half me-1"></i> Auto poll every 2s</span>
+      <div class="card border h-100">
+        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+          <span class="fw-semibold"><span>📞</span> Active Session</span>
+          <span class="badge bg-light text-dark border"><span>⏱️</span> Auto poll 2s</span>
         </div>
         <div class="card-body">
-          <div id="activeNumberPanel" class="text-center py-3">
-            <div class="alert alert-light border rounded-3 bg-light mb-0">
-              <i class="fas fa-info-circle me-2"></i> No active number yet.<br>
-              Press <strong>“Get New Number”</strong> to start receiving SMS.
+          <div id="activeNumberPanel" class="text-center py-4">
+            <div class="alert alert-secondary bg-light border mb-0">
+              <span>📭</span> No active number<br>
+              Press <strong>“Get New Number”</strong> to start
             </div>
           </div>
-          <!-- dynamic number details appear here -->
           <div id="activeDetails" style="display: none;">
-            <div class="row align-items-center">
+            <div class="row">
               <div class="col-md-6">
-                <div class="mb-2"><span class="fw-semibold">📞 Number:</span> <span id="activeNumberValue" class="display-number"></span></div>
-                <div class="mb-2"><span class="fw-semibold">🌍 Country:</span> <span id="activeCountry"></span></div>
-                <div class="mb-2"><span class="fw-semibold">📡 Operator:</span> <span id="activeOperator"></span></div>
+                <div class="mb-2"><span class="fw-semibold"><span>📞</span> Number:</span> <span id="activeNumberValue" class="fw-bold font-monospace"></span></div>
+                <div class="mb-2"><span class="fw-semibold"><span>🌍</span> Country:</span> <span id="activeCountry"></span></div>
+                <div class="mb-2"><span class="fw-semibold"><span>📡</span> Operator:</span> <span id="activeOperator"></span></div>
               </div>
               <div class="col-md-6">
-                <div class="mb-2"><span class="fw-semibold">🔐 Latest OTP / Message:</span></div>
-                <div class="border rounded-3 p-2 bg-light" id="latestOtpMessageBox">— waiting for SMS —</div>
-                <div class="mt-2"><span class="badge" id="statusBadgeActive">⚪ Pending</span></div>
+                <div class="mb-2"><span class="fw-semibold"><span>💬</span> Latest SMS/OTP:</span></div>
+                <div class="border rounded-2 p-2 bg-light" id="latestOtpMessageBox" style="min-height: 65px;">
+                  <span>⏳</span> Waiting for message...
+                </div>
+                <div class="mt-2">
+                  <span class="badge bg-warning text-dark" id="statusBadgeActive"><span>⏳</span> Pending (30m)</span>
+                </div>
               </div>
             </div>
           </div>
@@ -215,59 +112,100 @@
     </div>
   </div>
 
-  <!-- SMS History / Numbers Table (incoming messages for current session) -->
-  <div class="card mt-2">
-    <div class="card-header bg-white d-flex justify-content-between flex-wrap">
-      <span><i class="fas fa-history me-2"></i> 📋 OTP Request History (SMS & Numbers)</span>
-      <span><i class="fas fa-clock me-1"></i> pending expires after 30m → auto mark failed</span>
+  <!-- History Table -->
+  <div class="card border">
+    <div class="card-header bg-white border-bottom">
+      <span class="fw-semibold"><span>📋</span> Request History (Numbers & OTPs)</span>
     </div>
     <div class="card-body p-0">
       <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0" id="historyTable">
+        <table class="table table-hover mb-0">
           <thead class="table-light">
             <tr>
-              <th>📱 Number</th>
-              <th>🌍 Country</th>
-              <th>📨 Message / OTP</th>
-              <th>⏱️ Status</th>
-              <th>🕒 Last activity</th>
+              <th><span>📱</span> Number</th>
+              <th><span>🌍</span> Country</th>
+              <th><span>💌</span> Message / OTP</th>
+              <th><span>📊</span> Status</th>
+              <th><span>🕒</span> Last Activity</th>
             </tr>
           </thead>
           <tbody id="historyTableBody">
             <tr>
-              <td colspan="5" class="text-center text-muted">No numbers requested yet. Click “Get New Number”</td>
+              <td colspan="5" class="text-center text-secondary py-4">
+                <span>🕳️</span> No numbers requested yet
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
   </div>
-  <footer>
-    💡 OTP polling every 2 seconds • Numbers expire after 30 minutes of pending (no SMS) → auto failed • Data fetched from real API
-  </footer>
+  
+  <div class="mt-3 text-secondary small text-center">
+    <span>🔐</span> OTP extracted from message • Pending numbers expire after 30 minutes → auto failed
+  </div>
 </div>
 
 <script>
-  // ---------- CONFIGURATION ----------
-  // Base API endpoints (cross-origin requests allowed via CORS? we use credentials from browser)
-  // Using given curl details: 
-  const GET_NUMBER_API = "https://x.mnitnetwork.com/mapi/v1/mdashboard/getnum/number";
-  const GET_SMS_INFO_API = "https://x.mnitnetwork.com/mapi/v1/mdashboard/getnum/info";
+  // ---------- DYNAMIC AUTHENTICATION TOKENS (extracted from your cURL, but dynamic decode + error handling) ----------
+  // Raw tokens exactly as provided (they are used for authorization)
+  // They are static but we'll validate decode and show errors if invalid structure
+  const RAW_AUTH_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiJNX0xWTkJVS0xTMyIsInJvbGUiOiJ1c2VyIiwiYWNjZXNzX3BhdGgiOlsiL2Rhc2hib2FyZCJdLCJleHBpcnkiOjE3NzgyMjQ2NTEsImNyZWF0ZWQiOjE3NzgxMzgyNTEsIjJvbzkiOiJNc0giLCJleHAiOjE3NzgyMjQ2NTEsImlhdCI6MTc3ODEzODI1MSwic3ViIjoiTV9MVk5CVUtMUzMifQ.1n_k3A7Gu_Uiqnz-24r6IUc_NXdaUkRoD1b5Ca60-kk";
+  const RAW_CF_CLEARANCE = "b4DrGHwFI.n1IesQo544KX6yE.t0n7p__u7vfYY3z8s-1778138206-1.2.1.1-M8vIJp2Dkse370Wwy8oIhvxw21ReKRbq.lZxgkrnGckfaeRxtChx9lWiQreF6ptidDuAS1wK1o4UbdIQMjX_MxF2L_fUOl_HAEbOXRZRM8q7BmfwdwNJueNrigDY3gLfJHYgHdbNW492dGO6vFM.N0xNTGYY3LZzvLl.r3aGoeFEa4Ivt35obU6wnxuJzbDCPvhwxdwmbS3sBf2lP37ezQdVIurxM3O0I4Gp7.SGzVBr3ZPB6rAg0A6Iiy.n7e_V0y8e36h3heBsUTlvDWkZN1A1fToADj0KqNzU3KWyuc.F_lSibmeOO0NR7c9DNmlKsiVFky2Ku7SHk8ZXHusK.A";
   
-  // Authentication cookies & tokens (extracted from your cURL)
-  // IMPORTANT: The mauthtoken and cf_clearance values MUST be valid.
-  // They are taken directly from your provided example (real working session).
-  const AUTH_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiJNX0xWTkJVS0xTMyIsInJvbGUiOiJ1c2VyIiwiYWNjZXNzX3BhdGgiOlsiL2Rhc2hib2FyZCJdLCJleHBpcnkiOjE3NzgyMjQ2NTEsImNyZWF0ZWQiOjE3NzgxMzgyNTEsIjJvbzkiOiJNc0giLCJleHAiOjE3NzgyMjQ2NTEsImlhdCI6MTc3ODEzODI1MSwic3ViIjoiTV9MVk5CVUtMUzMifQ.1n_k3A7Gu_Uiqnz-24r6IUc_NXdaUkRoD1b5Ca60-kk";
-  const CF_CLEARANCE = "b4DrGHwFI.n1IesQo544KX6yE.t0n7p__u7vfYY3z8s-1778138206-1.2.1.1-M8vIJp2Dkse370Wwy8oIhvxw21ReKRbq.lZxgkrnGckfaeRxtChx9lWiQreF6ptidDuAS1wK1o4UbdIQMjX_MxF2L_fUOl_HAEbOXRZRM8q7BmfwdwNJueNrigDY3gLfJHYgHdbNW492dGO6vFM.N0xNTGYY3LZzvLl.r3aGoeFEa4Ivt35obU6wnxuJzbDCPvhwxdwmbS3sBf2lP37ezQdVIurxM3O0I4Gp7.SGzVBr3ZPB6rAg0A6Iiy.n7e_V0y8e36h3heBsUTlvDWkZN1A1fToADj0KqNzU3KWyuc.F_lSibmeOO0NR7c9DNmlKsiVFky2Ku7SHk8ZXHusK.A";
+  // Function to decode JWT and validate (for debugging & dynamic error message)
+  function decodeToken(token) {
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) return { valid: false, reason: "Invalid JWT format (not 3 parts)" };
+      const payload = JSON.parse(atob(parts[1]));
+      const exp = payload.exp;
+      const current = Math.floor(Date.now() / 1000);
+      if (exp && exp < current) return { valid: false, reason: `Token expired at ${new Date(exp * 1000).toLocaleString()}` };
+      return { valid: true, payload, exp };
+    } catch (e) {
+      return { valid: false, reason: `Decode error: ${e.message}` };
+    }
+  }
   
-  // Helper: Build fetch headers exactly as original (critical for auth)
+  // Show error in the error alert container
+  function showError(message, detailedError = null) {
+    const errorContainer = document.getElementById('errorAlertContainer');
+    const errorMsgDiv = document.getElementById('errorMessageText');
+    let fullMsg = message;
+    if (detailedError) {
+      fullMsg += `<br><small class="text-muted">${detailedError}</small>`;
+    }
+    errorMsgDiv.innerHTML = fullMsg;
+    errorContainer.style.display = 'block';
+    // Auto hide after 8 seconds
+    setTimeout(() => {
+      if (errorContainer.style.display === 'block') errorContainer.style.display = 'none';
+    }, 8000);
+  }
+  
+  // Check token validity and show warnings if needed (but still attempt requests)
+  function validateTokensAndWarn() {
+    const tokenCheck = decodeToken(RAW_AUTH_TOKEN);
+    if (!tokenCheck.valid) {
+      showError("⚠️ Auth Token may be invalid or expired", `${tokenCheck.reason}. Requests may fail with 401/403.`);
+    } else {
+      console.log("Token valid until:", new Date(tokenCheck.exp * 1000));
+    }
+    // Cf_clearance length validation (simple)
+    if (!RAW_CF_CLEARANCE || RAW_CF_CLEARANCE.length < 20) {
+      showError("⚠️ CF_Clearance cookie seems malformed", "May cause CORS or Cloudflare blocking");
+    }
+  }
+  
+  // Build headers dynamically - exactly matching cURL but with fresh accept
   function getHeaders() {
     return {
       "accept": "application/json, text/plain, */*",
       "accept-language": "en-US,en;q=0.9",
       "content-type": "application/json",
-      "mauthtoken": AUTH_TOKEN,
-      "cookie": `cf_clearance=${CF_CLEARANCE}; mauthtoken=${AUTH_TOKEN}`,
+      "mauthtoken": RAW_AUTH_TOKEN,
+      "cookie": `cf_clearance=${RAW_CF_CLEARANCE}; mauthtoken=${RAW_AUTH_TOKEN}`,
       "origin": "https://x.mnitnetwork.com",
       "referer": "https://x.mnitnetwork.com/mdashboard/getnum?range=221785655xxx",
       "sec-ch-ua": '"Google Chrome";v="147", "Not.A/Brand";v="8", "Chromium";v="147"',
@@ -276,215 +214,204 @@
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36"
     };
   }
-
-  // ---------- DATA MODELS ----------
-  let currentActiveNumberObj = null;      // stores full number details: { number, full_number, country, operator, nid? }
-  let activeRequestTimestamp = null;       // for 30-minute expiry check (pending timeout)
+  
+  // Global state
+  let currentActiveNumberObj = null;     // { number, country, operator, full_number }
+  let activeRequestTimestamp = null;
   let pollingInterval = null;
-  let currentFetchController = null;
-
-  // History array store for UI: each item = { number, country, operator, message, otpExtracted, status, lastActivity, rawMessage, createdAt }
-  let historyItems = [];
-
-  // Helper: extract OTP digits from message (facebook style: "Facebook: votre code est le 154053" -> extract digits)
+  let historyItems = [];                  // each: { number, country, operator, message, otpExtracted, status, lastActivity, createdAt }
+  
+  // Helper: Extract OTP digits from message (any 4-8 digit pattern)
   function extractOtpFromMessage(message) {
-    if (!message || message === "") return null;
-    const digitsMatch = message.match(/\b\d{4,8}\b/);
-    if (digitsMatch) return digitsMatch[0];
-    const afterColon = message.match(/:\s*(\d+)/);
-    if (afterColon) return afterColon[1];
-    return null;
+    if (!message) return null;
+    const match = message.match(/\b\d{4,8}\b/);
+    return match ? match[0] : null;
   }
-
-  // Render history table
-  function renderHistoryTable() {
-    const tbody = document.getElementById("historyTableBody");
+  
+  // Render history table (only Bootstrap classes)
+  function renderHistory() {
+    const tbody = document.getElementById('historyTableBody');
     if (!historyItems.length) {
-      tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted">No numbers requested yet. Click “Get New Number”</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="text-center text-secondary py-4"><span>🕳️</span> No numbers requested yet</td></tr>`;
       return;
     }
-    tbody.innerHTML = "";
-    historyItems.slice().reverse().forEach(item => {
+    tbody.innerHTML = '';
+    // Show most recent first
+    [...historyItems].reverse().forEach(item => {
       const row = tbody.insertRow();
-      row.insertCell(0).innerHTML = `<span class="display-number">${item.number || '—'}</span>`;
-      row.insertCell(1).innerHTML = `${item.country || '—'} ${item.flag || ''}`;
-      const msgCell = row.insertCell(2);
-      const displayMsg = item.otpExtracted ? `🔑 OTP: ${item.otpExtracted}` : (item.message ? item.message.substring(0, 50) : "— no message —");
-      msgCell.innerHTML = `<div class="otp-message-text" title="${escapeHtml(item.message || '')}">${escapeHtml(displayMsg)}</div>`;
+      row.insertCell(0).innerHTML = `<span class="font-monospace fw-semibold">${escapeHtml(item.number || '—')}</span>`;
+      row.insertCell(1).innerHTML = `${escapeHtml(item.country || '—')} <span>🌐</span>`;
+      let msgDisplay = item.otpExtracted ? `<span>🔑</span> OTP: <strong>${escapeHtml(item.otpExtracted)}</strong>` : (item.message ? escapeHtml(item.message.substring(0, 55)) : '<span>📭</span> No message');
+      if (item.message && !item.otpExtracted && item.message.length > 50) msgDisplay += '…';
+      row.insertCell(2).innerHTML = `<div title="${escapeHtml(item.message || '')}">${msgDisplay}</div>`;
       let statusHtml = '';
-      if (item.status === 'success') statusHtml = `<span class="badge badge-success"><i class="fas fa-check-circle me-1"></i> ✅ Success (OTP)</span>`;
-      else if (item.status === 'pending') statusHtml = `<span class="badge badge-pending"><i class="fas fa-hourglass-half me-1"></i> ⏳ Pending (30m)</span>`;
-      else if (item.status === 'failed') statusHtml = `<span class="badge badge-failed"><i class="fas fa-times-circle me-1"></i> ❌ Expired/Failed</span>`;
-      else statusHtml = `<span class="badge bg-secondary">Unknown</span>`;
+      if (item.status === 'success') statusHtml = `<span class="badge bg-success"><span>✅</span> Success</span>`;
+      else if (item.status === 'pending') statusHtml = `<span class="badge bg-warning text-dark"><span>⏳</span> Pending (30m)</span>`;
+      else statusHtml = `<span class="badge bg-danger"><span>❌</span> Expired/Failed</span>`;
       row.insertCell(3).innerHTML = statusHtml;
-      row.insertCell(4).innerHTML = `<small>${item.lastActivity || '—'}</small>`;
+      row.insertCell(4).innerHTML = `<small>${escapeHtml(item.lastActivity || '—')}</small>`;
     });
   }
-
-  function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
-
-  // Update active number UI panel
-  function updateActivePanel(numberObj, statusType, otpMessage = null, extractedOtp = null) {
+  
+  function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+  
+  // Update active panel UI
+  function updateActivePanel(numberObj, statusType, otpMsg = null, extractedOtp = null) {
     if (!numberObj) {
-      document.getElementById("activeNumberPanel").style.display = "block";
-      document.getElementById("activeDetails").style.display = "none";
+      document.getElementById('activeNumberPanel').style.display = 'block';
+      document.getElementById('activeDetails').style.display = 'none';
       return;
     }
-    document.getElementById("activeNumberPanel").style.display = "none";
-    document.getElementById("activeDetails").style.display = "block";
-    document.getElementById("activeNumberValue").innerText = numberObj.number || numberObj.full_number || "?";
-    document.getElementById("activeCountry").innerText = numberObj.country || "Unknown";
-    document.getElementById("activeOperator").innerText = numberObj.operator || "—";
-    const messageBox = document.getElementById("latestOtpMessageBox");
-    const statusBadgeSpan = document.getElementById("statusBadgeActive");
-    if (otpMessage) {
-      messageBox.innerHTML = `<i class="fas fa-envelope-open-text me-1"></i> ${escapeHtml(otpMessage.substring(0, 120))}${otpMessage.length > 120 ? '…' : ''}`;
+    document.getElementById('activeNumberPanel').style.display = 'none';
+    document.getElementById('activeDetails').style.display = 'block';
+    document.getElementById('activeNumberValue').innerText = numberObj.number || numberObj.full_number || '?';
+    document.getElementById('activeCountry').innerText = numberObj.country || 'Unknown';
+    document.getElementById('activeOperator').innerText = numberObj.operator || '—';
+    const msgBox = document.getElementById('latestOtpMessageBox');
+    const statusBadge = document.getElementById('statusBadgeActive');
+    if (otpMsg) {
+      msgBox.innerHTML = `<span>💬</span> ${escapeHtml(otpMsg.substring(0, 120))}`;
     } else {
-      messageBox.innerHTML = `<i class="fas fa-clock me-1"></i> Waiting for incoming SMS...`;
+      msgBox.innerHTML = `<span>⏳</span> Waiting for incoming SMS...`;
     }
     if (statusType === 'success') {
-      statusBadgeSpan.className = "badge badge-success";
-      statusBadgeSpan.innerHTML = `<i class="fas fa-check-circle"></i> ✓ OTP Received: ${extractedOtp || '✅'}`;
+      statusBadge.className = 'badge bg-success';
+      statusBadge.innerHTML = `<span>✅</span> OTP Received: ${extractedOtp || '✔️'}`;
     } else if (statusType === 'pending') {
-      statusBadgeSpan.className = "badge badge-pending";
-      statusBadgeSpan.innerHTML = `<i class="fas fa-hourglass-half"></i> ⏳ Pending (30m timeout)`;
-    } else if (statusType === 'failed') {
-      statusBadgeSpan.className = "badge badge-failed";
-      statusBadgeSpan.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ❌ Expired / No SMS`;
+      statusBadge.className = 'badge bg-warning text-dark';
+      statusBadge.innerHTML = `<span>⏳</span> Pending (expires 30m)`;
+    } else {
+      statusBadge.className = 'badge bg-danger';
+      statusBadge.innerHTML = `<span>⚠️</span> Expired / No SMS`;
     }
   }
-
-  // Polling logic: fetch messages for all numbers? but we will filter current active number.
-  // According to API: /getnum/info with date, returns numbers list. We'll query current date and filter by our active number.
-  async function pollSmsForActiveNumber() {
+  
+  // Poll SMS for current active number (every 2s)
+  async function pollSmsForActive() {
     if (!currentActiveNumberObj) return;
-    const activeNumberRaw = currentActiveNumberObj.number || currentActiveNumberObj.full_number;
-    if (!activeNumberRaw) return;
-
+    const activeRawNumber = currentActiveNumberObj.number || currentActiveNumberObj.full_number;
+    if (!activeRawNumber) return;
     const today = new Date().toISOString().slice(0,10);
-    const url = `${GET_SMS_INFO_API}?date=${today}&page=1&search=&status=`;
+    const url = `https://x.mnitnetwork.com/mapi/v1/mdashboard/getnum/info?date=${today}&page=1&search=&status=`;
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: getHeaders(),
-        signal: controller.signal
-      });
+      const timeoutId = setTimeout(() => controller.abort(), 7000);
+      const response = await fetch(url, { method: 'GET', headers: getHeaders(), signal: controller.signal });
       clearTimeout(timeoutId);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403) showError("Authentication failed", "mauthtoken or cf_clearance may be invalid/expired");
+        else if (response.status === 0 || response.type === 'opaque') showError("CORS / Network error", "Request blocked. Check API CORS or token validity");
+        throw new Error(`HTTP ${response.status}`);
+      }
       const json = await response.json();
       if (json.meta?.code === 200 && json.data?.numbers) {
-        const numbersList = json.data.numbers;
-        const matchEntry = numbersList.find(entry => entry.number === activeNumberRaw || entry.full_number === activeNumberRaw);
-        if (matchEntry) {
-          const incomingMessage = matchEntry.message || "";
-          const statusFromApi = matchEntry.status; // "success" / "failed" / "pending"
-          const extractedOtp = extractOtpFromMessage(incomingMessage);
-          const lastAct = matchEntry.last_activity || "Just now";
-          // Update history item if exists
-          const existingHistIndex = historyItems.findIndex(h => h.number === activeNumberRaw);
-          if (existingHistIndex !== -1) {
-            const hist = historyItems[existingHistIndex];
-            const newStatus = (incomingMessage && incomingMessage.trim() !== "") ? "success" : (statusFromApi === "failed" ? "failed" : hist.status);
-            if (incomingMessage && incomingMessage !== hist.message) {
-              hist.message = incomingMessage;
-              hist.otpExtracted = extractedOtp;
+        const match = json.data.numbers.find(n => n.number === activeRawNumber || n.full_number === activeRawNumber);
+        if (match) {
+          const incomingMsg = match.message || "";
+          const apiStatus = match.status;
+          const lastAct = match.last_activity || "Just now";
+          const idx = historyItems.findIndex(h => h.number === activeRawNumber);
+          if (idx !== -1) {
+            const hist = historyItems[idx];
+            const newOtp = extractOtpFromMessage(incomingMsg);
+            if (incomingMsg && incomingMsg.trim() !== "" && hist.status !== "success") {
+              hist.message = incomingMsg;
+              hist.otpExtracted = newOtp;
               hist.status = "success";
               hist.lastActivity = lastAct;
-              // update active panel success
-              updateActivePanel(currentActiveNumberObj, "success", incomingMessage, extractedOtp);
-              // if success also stop polling? we can keep polling but success state will not change but we stop for better UX: but keep 2s but won't hurt.
-            } else if (statusFromApi === "failed" && hist.status !== "failed") {
+              updateActivePanel(currentActiveNumberObj, "success", incomingMsg, newOtp);
+              renderHistory();
+              // stop polling after success? optional but keep state
+            } else if (!incomingMsg && activeRequestTimestamp && (Date.now() - activeRequestTimestamp) > 30 * 60 * 1000 && hist.status === "pending") {
+              hist.status = "failed";
+              hist.lastActivity = "Expired (30 min timeout)";
+              updateActivePanel(currentActiveNumberObj, "failed", "No SMS within 30 min", null);
+              renderHistory();
+              stopPollingAndResetActive('expired');
+            } else if (apiStatus === "failed" && hist.status !== "failed") {
               hist.status = "failed";
               hist.lastActivity = lastAct;
-              updateActivePanel(currentActiveNumberObj, "failed", hist.message || "No SMS received", null);
-            } else if (hist.status === "pending" && !incomingMessage) {
-              // check if 30 minutes passed
-              if (activeRequestTimestamp && (Date.now() - activeRequestTimestamp) > 30 * 60 * 1000) {
-                hist.status = "failed";
-                hist.lastActivity = "Expired (30min)";
-                updateActivePanel(currentActiveNumberObj, "failed", "Timeout: no OTP", null);
-                stopPollingAndClearActive("expired");
-              } else {
-                updateActivePanel(currentActiveNumberObj, "pending", null, null);
-              }
-            }
-            renderHistoryTable();
-          }
-        } else {
-          // still no update: check if 30 min passed since request
-          if (activeRequestTimestamp && (Date.now() - activeRequestTimestamp) > 30 * 60 * 1000) {
-            // mark as failed
-            const idxFail = historyItems.findIndex(h => h.number === activeNumberRaw);
-            if (idxFail !== -1 && historyItems[idxFail].status === "pending") {
-              historyItems[idxFail].status = "failed";
-              historyItems[idxFail].lastActivity = "Expired (30m)";
-              renderHistoryTable();
-              updateActivePanel(currentActiveNumberObj, "failed", "❌ 30 minutes timeout, no SMS", null);
-              stopPollingAndClearActive("timeout");
+              updateActivePanel(currentActiveNumberObj, "failed", match.message || "Failed status", null);
+              renderHistory();
+            } else {
+              updateActivePanel(currentActiveNumberObj, "pending", null, null);
             }
           } else {
-            // keep pending
+            // fallback pending update
+            updateActivePanel(currentActiveNumberObj, "pending", null, null);
+          }
+        } else {
+          // check for 30 min expiry
+          if (activeRequestTimestamp && (Date.now() - activeRequestTimestamp) > 30 * 60 * 1000) {
+            const expiredIdx = historyItems.findIndex(h => h.number === activeRawNumber);
+            if (expiredIdx !== -1 && historyItems[expiredIdx].status === "pending") {
+              historyItems[expiredIdx].status = "failed";
+              historyItems[expiredIdx].lastActivity = "Expired (30m, no SMS)";
+              renderHistory();
+              updateActivePanel(currentActiveNumberObj, "failed", "Timeout 30 minutes", null);
+              stopPollingAndResetActive('timeout');
+            }
+          } else {
             updateActivePanel(currentActiveNumberObj, "pending", null, null);
           }
         }
+      } else {
+        console.warn("API response malformed", json);
       }
     } catch (err) {
-      console.warn("Polling error", err);
+      console.error("Poll error", err);
+      if (err.name === 'AbortError') return;
+      showError("Polling failed", err.message + " — CORS/Auth likely the cause");
     }
   }
-
-  // Stop polling and reset active number
-  function stopPollingAndClearActive(reason = "") {
-    if (pollingInterval) {
-      clearInterval(pollingInterval);
-      pollingInterval = null;
-    }
-    if (reason !== "expired" && reason !== "timeout") {
-      // manual clear
-    }
+  
+  function stopPollingAndResetActive(reason = 'manual') {
+    if (pollingInterval) { clearInterval(pollingInterval); pollingInterval = null; }
     currentActiveNumberObj = null;
     activeRequestTimestamp = null;
     updateActivePanel(null);
   }
-
-  // Request new number from API
+  
+  // Request new number from API - full error handling for CORS/Auth
   async function requestNewNumber() {
-    // stop previous polling before new allocation
-    if (pollingInterval) {
-      clearInterval(pollingInterval);
-      pollingInterval = null;
-    }
+    // stop polling before new request
+    if (pollingInterval) { clearInterval(pollingInterval); pollingInterval = null; }
     
-    const payload = {
-      range: "221785655xxx",
-      is_national: false,
-      remove_plus: false
-    };
-    
+    const payload = { range: "221785655xxx", is_national: false, remove_plus: false };
     try {
-      const response = await fetch(GET_NUMBER_API, {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      const response = await fetch("https://x.mnitnetwork.com/mapi/v1/mdashboard/getnum/number", {
         method: "POST",
         headers: getHeaders(),
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
+      clearTimeout(timeoutId);
+      
+      if (!response.ok) {
+        let errorDetail = `HTTP ${response.status}`;
+        if (response.status === 401 || response.status === 403) errorDetail += " - Auth token expired or invalid. Please update credentials.";
+        else if (response.status === 0 || response.type === 'opaque') errorDetail += " - CORS blocked. The API server must allow cross-origin requests.";
+        const text = await response.text().catch(() => '');
+        showError(`Number request failed (${response.status})`, `${errorDetail}. ${text.substring(0, 100)}`);
+        return;
+      }
+      
       const json = await response.json();
       if (json.meta?.code === 200 && json.data) {
-        const numberData = json.data;
+        const data = json.data;
         const newNumberObj = {
-          number: numberData.number,
-          full_number: numberData.full_number,
-          country: numberData.country,
-          operator: numberData.operator,
-          iso: numberData.iso || "SN",
-          statusRaw: "pending"
+          number: data.number,
+          full_number: data.full_number,
+          country: data.country,
+          operator: data.operator,
+          iso: data.iso
         };
         currentActiveNumberObj = newNumberObj;
         activeRequestTimestamp = Date.now();
-        
         // add to history
-        const historyRecord = {
+        historyItems.unshift({
           number: newNumberObj.number,
           country: newNumberObj.country,
           operator: newNumberObj.operator,
@@ -493,49 +420,67 @@
           status: "pending",
           lastActivity: "Just now",
           createdAt: Date.now()
-        };
-        historyItems.unshift(historyRecord);
-        renderHistoryTable();
+        });
+        renderHistory();
         updateActivePanel(currentActiveNumberObj, "pending", null, null);
-        
-        // start polling every 2 seconds
+        // start polling every 2000ms
         if (pollingInterval) clearInterval(pollingInterval);
-        await pollSmsForActiveNumber(); // immediate first poll
-        pollingInterval = setInterval(() => pollSmsForActiveNumber(), 2000);
+        await pollSmsForActive(); // immediate first poll
+        pollingInterval = setInterval(() => pollSmsForActive(), 2000);
       } else {
-        alert(`API error: ${json.message || "Failed to get number"}`);
+        showError("API returned error", json.message || "Invalid response from getnum endpoint");
       }
     } catch (err) {
       console.error(err);
-      alert("Network error while fetching number. Check CORS or auth token validity.");
+      let errorMsg = err.message;
+      if (err.name === 'TypeError' && errorMsg.includes('Failed to fetch')) {
+        errorMsg = "CORS error or network block: The API server does not allow cross-origin requests OR auth tokens are incorrect.";
+      } else if (err.name === 'AbortError') errorMsg = "Request timeout";
+      showError("Cannot fetch number", errorMsg + " — Check token validity, CORS, or network.");
     }
   }
-
-  // auto monitor pending for all history items globally: ensure each pending older than 30m fails (background)
+  
+  // Auto background expiry: for any pending history older than 30 min, mark failed (global)
   setInterval(() => {
-    let changed = false;
-    for (let item of historyItems) {
-      if (item.status === "pending" && item.createdAt && (Date.now() - item.createdAt) > 30 * 60 * 1000) {
-        item.status = "failed";
-        item.lastActivity = "Expired (30min)";
-        changed = true;
+    let modified = false;
+    for (let i = 0; i < historyItems.length; i++) {
+      const item = historyItems[i];
+      if (item.status === 'pending' && item.createdAt && (Date.now() - item.createdAt) > 30 * 60 * 1000) {
+        item.status = 'failed';
+        item.lastActivity = 'Expired (30 min)';
+        modified = true;
         if (currentActiveNumberObj && currentActiveNumberObj.number === item.number) {
-          updateActivePanel(currentActiveNumberObj, "failed", "Timeout: No SMS", null);
-          if (pollingInterval) { clearInterval(pollingInterval); pollingInterval = null; }
+          if (pollingInterval) clearInterval(pollingInterval);
+          pollingInterval = null;
+          updateActivePanel(currentActiveNumberObj, "failed", "No OTP after 30 minutes", null);
           currentActiveNumberObj = null;
         }
       }
     }
-    if (changed) renderHistoryTable();
-  }, 10000);
+    if (modified) renderHistory();
+  }, 15000);
   
   // Event binding
-  document.getElementById("requestNewNumberBtn").addEventListener("click", () => {
-    requestNewNumber().catch(e => console.warn(e));
+  document.getElementById('requestNewNumberBtn').addEventListener('click', () => {
+    validateTokensAndWarn();  // show token decode warnings if any
+    requestNewNumber();
   });
   
-  // initial placeholder
-  updateActivePanel(null);
+  // Initial token validation preview without spamming error on load (just console)
+  (function init() {
+    const check = decodeToken(RAW_AUTH_TOKEN);
+    if (!check.valid) {
+      console.warn("Initial token warning:", check.reason);
+      // show subtle notification but not intrusive
+      const errorDiv = document.getElementById('errorAlertContainer');
+      if (errorDiv && check.reason) {
+        document.getElementById('errorMessageText').innerHTML = `⚠️ Auth token may have issues: ${check.reason}. Requests may fail.`;
+        errorDiv.style.display = 'block';
+        setTimeout(() => { if(errorDiv.style.display === 'block') errorDiv.style.display = 'none'; }, 6000);
+      }
+    }
+    updateActivePanel(null);
+  })();
 </script>
 </body>
 </html>
